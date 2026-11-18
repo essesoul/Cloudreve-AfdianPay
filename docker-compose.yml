@@ -1,14 +1,15 @@
-version: '3'
-
 services:
   cloudreve-pay-afd:
-    image: xxdl/cloudreve-pay-afd:latest
-    container_name: cloudreve-pay-afd
-    network_mode: host
-    command: [ "python","-u", "cloudreve_pay.py" ]
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5000:5000"
+    env_file: .env
     environment:
-      - SITE_URL=https://pro.abc.com网盘的域名,最后没有/
-      - COMMUNICATION_KEY=Cloudreve通信密钥
-      - USER_ID=爱发电的userid
-      - TOKEN=爱发电的token
-      - PORT=绑定端口,这里用48516
+      PORT: "5000"
+      DB_PATH: /data/orders.db
+    volumes:
+      - orders:/data
+
+volumes:
+  orders:

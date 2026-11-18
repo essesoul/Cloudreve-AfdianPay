@@ -1,14 +1,16 @@
-# 使用 Python 3.12 的官方镜像作为基础镜像
-FROM python:3.12-alpine
+FROM golang:1.27-alpine AS build
+WORKDIR /app
+COPY go.mod go.sum ./
+RUN go mod download
+COPY *.go ./
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /cloudreve-afdianpay .
 
-# 设置工作目录为 /src
-WORKDIR /src
-
-# 拷贝当前目录的 src 目录到容器的 /src 目录
-COPY src /src
-
-# 安装 requirements.txt 中的依赖
-RUN pip install --no-cache-dir -r requirements.txt
-
-# 启动程序
-CMD ["python", "-u", "cloudreve_pay.py"]
+FROM alpine:3.23
+RUN apk add --no-cache ca-certificates && addgroup -S app && adduser -S -G app app \
+    && mkdir /data && chown app:app /data
+WORKDIR /app
+COPY --from=build /cloudreve-afdianpay /usr/local/bin/cloudreve-afdianpay
+ENV PORT=5000 DB_PATH=/data/orders.db
+USER app
+EXPOSE 5000
+ENTRYPOINT ["cloudreve-afdianpay"]

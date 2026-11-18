@@ -1,0 +1,6 @@
+.git
+.agent
+.env
+data
+*.exe
+coverage.out
